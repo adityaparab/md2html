@@ -16,7 +16,7 @@ Only `.md` files appear in the tree, including uppercase extensions such as `.MD
 
 ## Ports and networking
 
-The default bind address is `127.0.0.1` and the default port is `3000`. The `PORT` environment variable can supply a different default; an explicit `--port` takes precedence. Use port `0` to select a free port automatically.
+The default bind address is `0.0.0.0` (all IPv4 interfaces) and the default port is `3000`. The `PORT` environment variable can supply a different default; an explicit `--port` takes precedence. Use port `0` to select a free port automatically.
 
 ```bash
 md2html --port 4000
@@ -27,10 +27,10 @@ md2html --port 0
 To read on another device on the same trusted network:
 
 ```bash
-md2html ./docs --host 0.0.0.0 --port 4000
+md2html ./docs --port 4000
 ```
 
-On that device, use the server machine's LAN IP, such as `http://192.168.1.20:4000`. The viewer has no authentication, so anyone who can reach that listener can read the selected Markdown files and supported images. Local-only binding is the default.
+On that device, use the server machine's LAN IP, such as `http://192.168.1.20:4000`. The viewer has no authentication, so anyone who can reach that listener can read the selected Markdown files and supported images. To accept connections only from your own computer, pass `--host 127.0.0.1`.
 
 ## Ignored directories
 
@@ -66,7 +66,7 @@ import { serve, createMarkdownServer } from '@adityaparab/md2html';
 
 const app = await serve({
   root: process.cwd(),
-  host: '127.0.0.1',
+  host: '0.0.0.0',
   port: 3000,
   ignore: ['.git', 'node_modules', 'dist'],
 });

@@ -19,7 +19,7 @@ async function main() {
   });
   if (values.help) {
     console.log(
-      `\n  md2html — a beautiful home for your Markdown\n\n  Usage: md2html [directory] [options]\n\n  With no directory, browse the current working directory.\n\n  -p, --port <number>   Port to listen on (default: 3000; 0: random)\n      --host <address>  Bind address (default: 127.0.0.1)\n      --ignore <name>   Skip a directory name; can be repeated\n      --all             Include .git and node_modules\n  -h, --help            Show this help\n  -v, --version         Show the package version\n`,
+      `\n  md2html — a beautiful home for your Markdown\n\n  Usage: md2html [directory] [options]\n\n  With no directory, browse the current working directory.\n\n  -p, --port <number>   Port to listen on (default: 3000; 0: random)\n      --host <address>  Bind address (default: 0.0.0.0)\n      --ignore <name>   Skip a directory name; can be repeated\n      --all             Include .git and node_modules\n  -h, --help            Show this help\n  -v, --version         Show the package version\n`,
     );
     return;
   }

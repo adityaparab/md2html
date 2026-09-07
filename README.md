@@ -12,7 +12,7 @@ Once the package is published, run it from any folder with Node.js 22 or later:
 npx @adityaparab/md2html
 ```
 
-Open **http://127.0.0.1:3000** and make yourself at home. Your current directory becomes the root of the file tree, and every Markdown document has a place.
+Open **http://127.0.0.1:3000** and make yourself at home. Your current directory becomes the root of the file tree, and every Markdown document has a place. To read on another device on the same network, use your computer's LAN IP with port `3000`.
 
 For development before the first release:
 
@@ -43,7 +43,7 @@ md2html . --ignore build --ignore vendor
 | --- | --- | --- |
 | `[directory]` | Choose the folder to browse | Current directory |
 | `--port`, `-p` | Set the listening port | `3000` |
-| `--host` | Set the network bind address | `127.0.0.1` |
+| `--host` | Set the network bind address | `0.0.0.0` |
 | `--ignore` | Skip a directory name at any depth; repeatable | `.git`, `node_modules` |
 | `--all` | Include the default ignored directories | Off |
 

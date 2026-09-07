@@ -90,9 +90,13 @@ describe('Markdown server HTTP API', () => {
       .expect(404);
   });
 
-  it('starts and closes programmatically on an OS-assigned port', async () => {
+  it('listens on all IPv4 interfaces by default on an OS-assigned port', async () => {
     const server = await serve({ root, port: 0 });
     try {
+      expect(server.getHttpServer().address()).toMatchObject({
+        address: '0.0.0.0',
+        family: 'IPv4',
+      });
       expect(await server.getUrl()).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
       const response = await fetch(`${await server.getUrl()}/api/tree`);
       expect(response.status).toBe(200);

@@ -25,7 +25,7 @@ export async function createMarkdownServer(
   const resolved: ResolvedOptions = {
     root,
     port: options.port ?? 3000,
-    host: options.host ?? '127.0.0.1',
+    host: options.host ?? '0.0.0.0',
     ignore: options.ignore ?? DEFAULT_IGNORES,
   };
   if (
@@ -57,11 +57,11 @@ export async function createMarkdownServer(
   return app;
 }
 
-/** Start a server on loopback by default. Stop it with await app.close(). */
+/** Start a server on all IPv4 interfaces by default. Stop it with await app.close(). */
 export async function serve(options: MarkdownServerOptions = {}) {
   const app = await createMarkdownServer(options);
   try {
-    await app.listen(options.port ?? 3000, options.host ?? '127.0.0.1');
+    await app.listen(options.port ?? 3000, options.host ?? '0.0.0.0');
   } catch (error) {
     await app.close();
     throw error;

@@ -21,7 +21,7 @@ cd your-project
 md2html
 ```
 
-Open the address printed in your terminal. By default, that's **http://127.0.0.1:3000**. Press `Ctrl+C` in your terminal to stop the server.
+Open **http://127.0.0.1:3000** on your computer. The server listens on all IPv4 interfaces (`0.0.0.0`) by default, so another device on the same network can use your computer's LAN IP with port `3000`. Press `Ctrl+C` in your terminal to stop the server.
 
 ## Find your way around
 
