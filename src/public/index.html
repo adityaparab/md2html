@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="A beautiful home for your local Markdown. Browse, read, and explore your documents."
+    />
+    <title>md2html — Your Markdown, beautifully readable</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#document">Skip to document</a>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Document browser">
+        <div class="brand-row">
+          <a class="brand" href="/" aria-label="md2html home"
+            ><span class="brand-symbol">m<span>↓</span></span
+            >md2html<span class="brand-dot">.</span></a
+          >
+          <button
+            class="icon-button mobile-only"
+            id="close-sidebar"
+            aria-label="Close file browser"
+            data-icon="close"
+          ></button>
+        </div>
+        <div class="sidebar-intro">A little clarity for your Markdown.</div>
+        <div class="search-box">
+          <span data-icon="search"></span
+          ><input
+            id="search"
+            type="search"
+            placeholder="Find a document…"
+            aria-label="Find a document"
+            autocomplete="off"
+            spellcheck="false"
+          /><kbd id="search-shortcut">⌘ K</kbd>
+        </div>
+        <div class="tree-toolbar">
+          <span class="eyebrow">EXPLORER</span>
+          <div>
+            <button
+              class="icon-button"
+              id="refresh"
+              aria-label="Refresh documents"
+              title="Refresh documents"
+              data-icon="refresh"
+            ></button
+            ><button
+              class="icon-button"
+              id="collapse"
+              aria-label="Collapse all folders"
+              title="Collapse all folders"
+              data-icon="collapse"
+            ></button>
+          </div>
+        </div>
+        <nav id="file-tree" class="file-tree" aria-label="Markdown files">
+          <p class="tree-message">Discovering your documents…</p>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="workspace-note">
+            <span class="workspace-icon" data-icon="folder"></span>
+            <div>
+              <strong id="workspace-name">Your workspace</strong
+              ><span id="workspace-count">Scanning Markdown files</span>
+            </div>
+            <span class="local-dot" title="Local workspace"></span>
+          </div>
+          <div class="appearance-row">
+            <span>Appearance</span>
+            <div class="theme-control" role="group" aria-label="Color theme">
+              <button
+                data-theme-choice="light"
+                data-icon="sun"
+                aria-label="Light theme"
+                title="Light"
+                aria-pressed="false"
+              ></button
+              ><button
+                data-theme-choice="dark"
+                data-icon="moon"
+                aria-label="Dark theme"
+                title="Dark"
+                aria-pressed="false"
+              ></button
+              ><button
+                data-theme-choice="system"
+                data-icon="monitor"
+                aria-label="System theme"
+                title="System"
+                aria-pressed="true"
+              ></button>
+            </div>
+          </div>
+          <div class="sidebar-footnote">
+            <span>Made for the way you read.</span
+            ><span class="tiny-mark">M↓</span>
+          </div>
+        </div>
+      </aside>
+      <button
+        class="sidebar-backdrop"
+        id="sidebar-backdrop"
+        tabindex="-1"
+        aria-label="Close file browser"
+        hidden
+      ></button>
+      <main class="main" id="main">
+        <header class="topbar">
+          <div class="breadcrumb-row">
+            <button
+              class="icon-button mobile-only"
+              id="open-sidebar"
+              data-icon="panel"
+              aria-label="Open file browser"
+              aria-expanded="false"
+              aria-controls="sidebar"
+            ></button>
+            <nav id="breadcrumbs" class="breadcrumbs" aria-label="Breadcrumb">
+              <span data-icon="home"></span><span>Your workspace</span>
+            </nav>
+          </div>
+          <div class="topbar-actions">
+            <span class="connection-status" id="connection-status" role="status"
+              ><span></span>Live</span
+            ><span class="action-divider"></span
+            ><button
+              class="icon-button"
+              id="copy-link"
+              aria-label="Copy document link"
+              title="Copy document link"
+              data-icon="link"
+              disabled
+            ></button
+            ><button
+              class="icon-button focus-toggle"
+              id="focus-mode"
+              aria-label="Toggle focus mode"
+              title="Focus mode"
+              aria-pressed="false"
+              data-icon="expand"
+            ></button>
+          </div>
+        </header>
+        <div class="reading-progress"><div id="reading-progress"></div></div>
+        <div class="reader-scroll" id="reader-scroll">
+          <div class="reader-layout" id="reader-layout">
+            <div class="document-column">
+              <div class="document-meta" id="document-meta" hidden>
+                <div class="document-label">
+                  <span data-icon="file"></span><span>MARKDOWN</span>
+                </div>
+                <div class="reading-meta">
+                  <span data-icon="clock"></span><span id="reading-time"></span
+                  ><span class="meta-dot">·</span><span id="word-count"></span>
+                </div>
+              </div>
+              <article
+                id="document"
+                class="prose"
+                tabindex="-1"
+                aria-label="Document content"
+              >
+                <div class="empty-state">
+                  <div class="empty-symbol" data-icon="book"></div>
+                  <span class="eyebrow">YOUR PERSONAL READING SPACE</span>
+                  <h1>Good words.<br />A better place to read them.</h1>
+                  <p>Discovering the Markdown in your workspace…</p>
+                </div>
+              </article>
+              <footer class="document-footer" id="document-footer" hidden>
+                <span
+                  ><span class="footer-mark">M↓</span> Markdown, with a little
+                  more clarity.</span
+                ><button class="text-button" id="back-to-top">
+                  Back to top <span data-icon="arrow-up"></span>
+                </button>
+              </footer>
+            </div>
+            <aside
+              class="outline"
+              id="outline"
+              aria-label="On this page"
+              hidden
+            >
+              <div class="outline-heading">
+                <span data-icon="list"></span
+                ><span class="eyebrow">ON THIS PAGE</span>
+              </div>
+              <nav id="outline-links"></nav>
+              <div class="outline-note">
+                <span data-icon="leaf"></span>
+                <p>Just your files.<br />Room to think.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+        <footer class="statusbar">
+          <span id="status-path">Local Markdown workspace</span
+          ><span
+            ><span data-icon="check"></span
+            ><span id="status-detail">Ready when you are</span></span
+          >
+        </footer>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </body>
+</html>
