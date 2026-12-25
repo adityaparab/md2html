@@ -25,6 +25,11 @@ export class AppController {
     return this.markdown.getDocument(file);
   }
 
+  @Get('search')
+  search(@Query('q') query = '') {
+    return this.markdown.search(query);
+  }
+
   @Get('asset')
   async asset(
     @Query('path') file: string,

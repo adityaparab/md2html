@@ -59,6 +59,13 @@ describe('Markdown server HTTP API', () => {
       .expect(200);
     expect(doc.body.html).toContain('<strong>beautiful</strong>');
     expect(doc.body.path).toBe('notes/hello world.md');
+
+    const search = await request(app.getHttpServer())
+      .get('/api/search')
+      .query({ q: 'beautiful' })
+      .expect(200);
+    expect(search.body.results).toHaveLength(1);
+    expect(search.body.results[0].path).toBe('notes/hello world.md');
   });
 
   it('limits file access and validates malformed queries', async () => {

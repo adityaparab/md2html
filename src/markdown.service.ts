@@ -26,6 +26,16 @@ export interface Heading {
   level: number;
 }
 
+export interface SearchMatch {
+  path: string;
+  name: string;
+  title: string;
+  matchType: 'title' | 'path' | 'heading' | 'content';
+  headingId?: string;
+  headingText?: string;
+  snippet: string;
+}
+
 const IMAGE_TYPES: Record<string, string> = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -296,16 +306,7 @@ export class MarkdownService {
             : '',
         )
         .join('');
-      const slug =
-        text
-          .toLowerCase()
-          .replace(/[^\p{L}\p{N}\s_-]/gu, '')
-          .trim()
-          .replace(/\s/g, '-') || 'section';
-      let id = slug;
-      let suffix = 1;
-      while (usedIds.has(id)) id = `${slug}-${suffix++}`;
-      usedIds.add(id);
+      const id = this.slugifyHeading(text, usedIds);
       token.attrSet('id', id);
       headings.push({ id, text, level: Number(token.tag.slice(1)) });
     }
@@ -339,5 +340,200 @@ export class MarkdownService {
       buffer,
       contentType: IMAGE_TYPES[path.extname(file).toLowerCase()],
     };
+  }
+
+  private slugifyHeading(text: string, usedIds: Set<string>) {
+    const slug =
+      text
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+        .trim()
+        .replace(/\s/g, '-') || 'section';
+    let id = slug;
+    let suffix = 1;
+    while (usedIds.has(id)) id = `${slug}-${suffix++}`;
+    usedIds.add(id);
+    return id;
+  }
+
+  async search(rawQuery: string) {
+    const query = typeof rawQuery === 'string' ? rawQuery.trim() : '';
+    if (!query) return { query: '', results: [] as SearchMatch[] };
+
+    const needle = query.toLowerCase();
+    const { root } = await this.getTree();
+    const filePaths: string[] = [];
+    const collect = (node: FileNode) => {
+      if (node.type === 'file') filePaths.push(node.path);
+      else node.children?.forEach(collect);
+    };
+    collect(root);
+
+    const scored: Array<{ score: number; match: SearchMatch }> = [];
+    const maxFilesToScan = 250;
+    const maxFileBytes = 512 * 1024;
+
+    for (const filePath of filePaths.slice(0, maxFilesToScan)) {
+      const name = path.posix.basename(filePath);
+      const fallbackTitle = path.posix.basename(
+        filePath,
+        path.posix.extname(filePath),
+      );
+      let source = '';
+      try {
+        const { buffer } = await this.readFile(
+          filePath,
+          (ext) => ext === '.md',
+          maxFileBytes,
+        );
+        source = buffer.toString('utf8');
+      } catch {
+        // Fall back to path-only matching for very large or momentarily unreadable files.
+        if (filePath.toLowerCase().includes(needle)) {
+          scored.push({
+            score: name.toLowerCase().includes(needle) ? 80 : 60,
+            match: {
+              path: filePath,
+              name,
+              title: fallbackTitle,
+              matchType: 'path',
+              snippet: filePath,
+            },
+          });
+        }
+        continue;
+      }
+
+      const lines = source.split(/\r?\n/);
+      let docTitle = fallbackTitle;
+      let inFence = false;
+      const usedIds = new Set<string>();
+      let currentHeading: { id: string; text: string } | undefined;
+      let bestHeadingMatch: { id: string; text: string } | undefined;
+      let firstContentMatch:
+        { line: string; heading?: { id: string; text: string } } | undefined;
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (/^(?:`{3,}|~{3,})/.test(trimmed)) {
+          inFence = !inFence;
+          continue;
+        }
+        if (!inFence) {
+          const headingMatch = /^(#{1,6})\s+(.+?)\s*#*$/.exec(trimmed);
+          if (headingMatch) {
+            const plainHeading = headingMatch[2]
+              .replace(/`([^`]+)`/g, '$1')
+              .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+              .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+              .replace(/[*_~]+/g, '')
+              .trim();
+            const id = this.slugifyHeading(plainHeading, usedIds);
+            if (headingMatch[1].length === 1 && docTitle === fallbackTitle) {
+              docTitle = plainHeading || fallbackTitle;
+            }
+            currentHeading = { id, text: plainHeading };
+            if (
+              !bestHeadingMatch &&
+              plainHeading.toLowerCase().includes(needle)
+            ) {
+              bestHeadingMatch = currentHeading;
+            }
+            continue;
+          }
+        }
+        if (!firstContentMatch && line.toLowerCase().includes(needle)) {
+          firstContentMatch = { line, heading: currentHeading };
+        }
+      }
+
+      const lowerTitle = docTitle.toLowerCase();
+      const lowerName = name.toLowerCase();
+      const lowerPath = filePath.toLowerCase();
+
+      if (lowerTitle.includes(needle) || lowerName.includes(needle)) {
+        const exact = lowerTitle === needle || lowerName === needle;
+        const starts =
+          lowerTitle.startsWith(needle) || lowerName.startsWith(needle);
+        scored.push({
+          score: exact ? 120 : starts ? 105 : 95,
+          match: {
+            path: filePath,
+            name,
+            title: docTitle,
+            matchType: 'title',
+            snippet: firstContentMatch
+              ? this.makeExcerpt(firstContentMatch.line, needle)
+              : filePath,
+          },
+        });
+      } else if (lowerPath.includes(needle)) {
+        scored.push({
+          score: 75,
+          match: {
+            path: filePath,
+            name,
+            title: docTitle,
+            matchType: 'path',
+            snippet: filePath,
+          },
+        });
+      } else if (bestHeadingMatch) {
+        scored.push({
+          score: 85,
+          match: {
+            path: filePath,
+            name,
+            title: docTitle,
+            matchType: 'heading',
+            headingId: bestHeadingMatch.id,
+            headingText: bestHeadingMatch.text,
+            snippet: bestHeadingMatch.text,
+          },
+        });
+      } else if (firstContentMatch) {
+        scored.push({
+          score: 50,
+          match: {
+            path: filePath,
+            name,
+            title: docTitle,
+            matchType: 'content',
+            headingId: firstContentMatch.heading?.id,
+            headingText: firstContentMatch.heading?.text,
+            snippet: this.makeExcerpt(firstContentMatch.line, needle),
+          },
+        });
+      }
+    }
+
+    scored.sort(
+      (a, b) =>
+        b.score - a.score ||
+        a.match.path.localeCompare(b.match.path, 'en', {
+          numeric: true,
+          sensitivity: 'base',
+        }),
+    );
+
+    return {
+      query,
+      results: scored.slice(0, 25).map((entry) => entry.match),
+    };
+  }
+
+  private makeExcerpt(line: string, needle: string) {
+    const cleaned = line
+      .replace(/^[\s>#*-]+/, '')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/[*_~]+/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const index = cleaned.toLowerCase().indexOf(needle);
+    if (index < 0) return cleaned.slice(0, 120);
+    const start = Math.max(0, index - 42);
+    const end = Math.min(cleaned.length, index + needle.length + 68);
+    return `${start > 0 ? '…' : ''}${cleaned.slice(start, end)}${end < cleaned.length ? '…' : ''}`;
   }
 }

@@ -13,7 +13,7 @@ import {
 } from './options.js';
 
 export type { MarkdownServerOptions } from './options.js';
-export type { FileNode, Heading } from './markdown.service.js';
+export type { FileNode, Heading, SearchMatch } from './markdown.service.js';
 
 /** Create an initialized NestJS app. Call app.listen() to start and app.close() to stop. */
 export async function createMarkdownServer(

@@ -198,4 +198,39 @@ describe('Markdown workspace', () => {
       'Included',
     );
   });
+
+  it('searches across document titles, headings, and body content while respecting ignored folders', async () => {
+    await mkdir(path.join(root, 'docs'));
+    await mkdir(path.join(root, 'node_modules'));
+    await writeFile(
+      path.join(root, 'README.md'),
+      '# Overview\n\nThis mentions a unique needle in body prose.',
+    );
+    await writeFile(
+      path.join(root, 'docs/guide.md'),
+      '# Guide\n\n## Needle Heading\n\nOther content here.',
+    );
+    await writeFile(
+      path.join(root, 'node_modules/ignored.md'),
+      '# Needle Ignored',
+    );
+
+    expect((await service.search('   ')).results).toEqual([]);
+
+    const result = await service.search('needle');
+    expect(result.results.map((item) => item.path)).toEqual([
+      'docs/guide.md',
+      'README.md',
+    ]);
+    expect(result.results[0]).toMatchObject({
+      matchType: 'heading',
+      headingId: 'needle-heading',
+      headingText: 'Needle Heading',
+    });
+    expect(result.results[1]).toMatchObject({
+      matchType: 'content',
+      headingId: 'overview',
+    });
+    expect(result.results[1].snippet).toContain('unique needle');
+  });
 });
