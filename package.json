@@ -2,8 +2,16 @@
   "name": "@adityaparab/md2html",
   "version": "0.0.2",
   "description": "A beautiful, responsive local Markdown browser powered by NestJS. Run it in any folder to explore your docs.",
-  "author": "",
+  "author": "Aditya Parab",
   "license": "MIT",
+  "homepage": "https://github.com/adityaparab/md2html#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adityaparab/md2html.git"
+  },
+  "bugs": {
+    "url": "https://github.com/adityaparab/md2html/issues"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -35,7 +43,8 @@
     "dark-mode"
   ],
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
     "build": "nest build",
@@ -76,6 +85,7 @@
     "@vitest/coverage-v8": "^4.1.2",
     "oxlint": "^1.58.0",
     "prettier": "^3.4.2",
+    "semantic-release": "^25.0.9",
     "source-map-support": "^0.5.21",
     "supertest": "^7.0.0",
     "typescript": "^6.0.2",
